@@ -2,197 +2,518 @@
  "model": "qwen3:8b",
  "rows": [
   {
-   "id": "dev-001",
+   "id": "test-001",
    "kind": "ordinary",
    "your_verdict": "correct",
    "judge": "CORRECT",
    "support": "SUPPORTED",
    "citations": [
-    "ank_2026-11-01#488(1)"
+    "ank_2026-11-01#496(2)"
    ],
-   "answer": "Už triukšmą gyvenamosiose patalpose nakties metu, kai tai trikdo kitų žmonių ramybę, asmeniui gresia bauda nuo aštuoniasdešimt iki dviejų šimtų eurų pagal ANK 488 str. 1 d."
+   "answer": "Už erotinio pobūdžio renginių viešo rodymo tvarkos pažeidimą asmeniui gresia bauda nuo 300 iki 560 eurų. Šis taisyklė yra nurodyta ANK 496 str. 2 d."
   },
   {
-   "id": "dev-002",
+   "id": "test-002",
    "kind": "ordinary",
-   "your_verdict": "correct",
-   "judge": "CORRECT",
-   "support": "SUPPORTED",
-   "citations": [
-    "ank_2026-11-01#488(1)"
-   ],
-   "answer": "Kaimynams, kurie naktį garsiai leidžia muziką ir neleidžia miegoti, gali būti skirta bauda nuo aštuoniasdešimt iki dviejų šimtų eurų pagal ANK 488 str. 1 d."
-  },
-  {
-   "id": "dev-003",
-   "kind": "exact_reference",
-   "your_verdict": "correct",
-   "judge": "CORRECT",
-   "support": "SUPPORTED",
-   "citations": [
-    "ank_2026-11-01#416(6)"
-   ],
-   "answer": "ANK 416 str. 6 d. numato, kad vairuotojui, kuris viršijo nustatyto greičio ribą daugiau kaip penkiasdešimt kilometrų per valandą, skiriama bauda nuo keturių šimtų penkiasdešimt iki penkių šimtų penkiasdešimt eurų."
-  },
-  {
-   "id": "dev-004",
-   "kind": "version",
-   "your_verdict": "generation_failure",
-   "judge": "CORRECT",
-   "support": "SUPPORTED",
-   "citations": [
-    "ank_2026-01-12#99(1)"
-   ],
-   "answer": "Už darbo užmokesčio apskaičiavimo ir mokėjimo tvarkos pažeidimą darbdavio grėsė bauda nuo 300 iki 1 400,50 eurų pagal ANK 99 str. 1 d."
-  },
-  {
-   "id": "dev-005",
-   "kind": "no_answer",
-   "your_verdict": "correct_refusal",
-   "judge": "CORRECT",
+   "your_verdict": "wrong_refusal",
+   "judge": "WRONG",
    "support": null,
    "citations": [],
    "answer": "Atsakymo į šį klausimą ANK nerasta."
   },
   {
-   "id": "dev-007",
+   "id": "test-003",
    "kind": "ordinary",
    "your_verdict": "correct",
    "judge": "CORRECT",
    "support": "SUPPORTED",
    "citations": [
-    "ank_2026-11-01#484(1)"
+    "ank_2026-11-01#312(8)"
    ],
-   "answer": "Už alkoholinių gėrimų gėrimą parke ar kitoje viešojoje vietoje gresia bauda nuo 20 iki 100 eurų pagal ANK 484 str. 1 d."
+   "answer": "Asmeniui, kuris tiekimo rinkai tikslais augina genetiškai modifikuotus augalus, kurių auginimas Europos Sąjungoje neįteisintas, gresia bauda nuo penkių tūkstančių iki šešių tūkstančių eurų. Šis taisyklės šaltinis yra ANK 312 str. 8 d."
   },
   {
-   "id": "dev-008",
+   "id": "test-004",
    "kind": "ordinary",
    "your_verdict": "correct",
    "judge": "CORRECT",
    "support": "SUPPORTED",
    "citations": [
-    "ank_2026-11-01#484(1)"
+    "ank_2026-11-01#312(8)"
    ],
-   "answer": "Už alkoholinių gėrimų gėrimą parke vakare gali būti skirta bauda nuo 20 iki 100 eurų pagal ANK 484 str. 1 d."
+   "answer": "Ūkininkui, kuris pasisėjo GMO kukurūzų veislę, kurios Europos Sąjungoje apskritai neleidžiama auginti, ir derlių ketina parduoti, gresia bauda nuo penkių tūkstančių iki šešių tūkstančių eurų. Šis taisyklė yra nurodyta ANK 312 str. 8 d."
   },
   {
-   "id": "dev-009",
+   "id": "test-005",
    "kind": "ordinary",
    "your_verdict": "correct",
    "judge": "CORRECT",
    "support": "SUPPORTED",
    "citations": [
-    "ank_2026-11-01#108"
+    "ank_2026-11-01#247(38)"
    ],
-   "answer": "Už smulkią vagystę numatyta bauda nuo devyniasdešimt iki keturių šimtų eurų pagal ANK 108 str."
+   "answer": "Asmeniui, kuris surenka, veža ar apdoroja atliekas neturėdamas teisės užsiimti tokia veikla, gresia bauda nuo trijų šimtų iki aštuonių šimtų penkiasdešimt eurų pagal ANK 247 str. 38 d."
   },
   {
-   "id": "dev-010",
+   "id": "test-006",
+   "kind": "ordinary",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#247(38)"
+   ],
+   "answer": "Kaimynui gresia bauda nuo trijų šimtų iki aštuonių šimtų penkiasdešimt eurų pagal ANK 247 str. 38 d., nes jis neturėjo teisės užsiimti atliekų surinkimu, vežimu ir apdorojimu."
+  },
+  {
+   "id": "test-007",
+   "kind": "ordinary",
+   "your_verdict": "wrong_refusal",
+   "judge": "WRONG",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-008",
+   "kind": "ordinary",
+   "your_verdict": "wrong_refusal",
+   "judge": "WRONG",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-009",
+   "kind": "ordinary",
+   "your_verdict": "wrong_refusal",
+   "judge": "WRONG",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-010",
+   "kind": "ordinary",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#350(3)"
+   ],
+   "answer": "Jums gresia bauda nuo 120 iki 230 eurų pagal ANK 350 str. 3 d., nes statyba toje vietoje pažeidė teritorijų planavimo dokumentų reikalavimus."
+  },
+  {
+   "id": "test-011",
+   "kind": "ordinary",
+   "your_verdict": "generation_failure",
+   "judge": "WRONG",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#476-1(6)"
+   ],
+   "answer": "Asmeniui, kuris nesiverčia elektroninių ryšių veikla, gresia bauda nuo vieno tūkstančio iki dviejų tūkstančių eurų, jei jis, jau nubaustas už Elektroninių ryšių įstatyme numatytos informacijos nepateikimą, pakartotinai šios informacijos nepateikia. Šis taisyklė yra nurodyta ANK 476¹ str. 6 d."
+  },
+  {
+   "id": "test-012",
    "kind": "ordinary",
    "your_verdict": "retrieval_failure",
    "judge": "WRONG",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#476-1(6)"
+   ],
+   "answer": "Jei vėl neatsiųsite Ryšių reguliavimo tarnybai prašomų duomenų, gali būti priskirta bauda nuo vieno tūkstančio iki dviejų tūkstančių eurų pagal ANK 476¹ str. 6 d."
+  },
+  {
+   "id": "test-013",
+   "kind": "ordinary",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#173(2)"
+   ],
+   "answer": "Už naftos produktų, biokuro ar kitų degiųjų skystų produktų apskaitos taisyklių pažeidimą asmeniui gresia bauda nuo 1 100 eurų iki 6 000 eurų pagal ANK 173 str. 2 d."
+  },
+  {
+   "id": "test-014",
+   "kind": "ordinary",
+   "your_verdict": "retrieval_failure",
+   "judge": "INCOMPLETE",
    "support": "UNSUPPORTED",
    "citations": [
-    "ank_2026-11-01#130(6)"
+    "ank_2026-11-01#173(1)"
    ],
-   "answer": "Apsaugininkams gresia bauda nuo šešiasdešimt iki vieno šimto dvidešimt eurų už nepranešimą policijai apie sulaikytą įtariamą teisės pažeidėją, tačiau jūsų asmeninėje atsakomybėje ši suma nėra taikoma. Jūs turite sumokėti už šokoladą, jei jis buvo pirkiamas be mokesčių arba neapmokestinamas."
+   "answer": "Už netvarkingą užsirašinėjimą, kiek kuro gavote, pardavėte ir liko talpyklose, gresia bauda nuo 390 iki 6000 eurų pagal ANK 173 str. 1 d."
   },
   {
-   "id": "dev-011",
+   "id": "test-015",
    "kind": "ordinary",
    "your_verdict": "correct",
    "judge": "CORRECT",
    "support": "SUPPORTED",
    "citations": [
-    "ank_2026-11-01#507-1"
+    "ank_2026-11-01#343-1(12)"
    ],
-   "answer": "Už gydytojo ar mokytojo, teikiančio viešąsias paslaugas, garbės ir orumo pažeminimą žodžiu gresia bauda nuo penkiasdešimt iki trijų šimtų eurų pagal ANK 507 str. 1 d."
+   "answer": "Už veterinarijos vaistinės veiklą nesilaikant nustatytų licencijuojamos veiklos sąlygų, jei dėl šio pažeidimo licencijos galiojimas nesustabdomas ir nepanaikinamas, gresia bauda nuo šešių šimtų iki dviejų tūkstančių trijų šimtų eurų. Šis taisyklės punktas yra ANK 343¹ str. 12 d."
   },
   {
-   "id": "dev-012",
-   "kind": "ordinary",
-   "your_verdict": "retrieval_failure",
-   "judge": "WRONG",
-   "support": "UNSUPPORTED",
-   "citations": [
-    "ank_2026-11-01#508"
-   ],
-   "answer": "Jei jūsų veiksmas yra pažeminęs gydytojo garbę ir orumą, jums gali būti skirta bauda nuo devyniasdešimt iki vieno šimto keturiasdešimt eurų pagal ANK 508 str."
-  },
-  {
-   "id": "dev-013",
+   "id": "test-016",
    "kind": "ordinary",
    "your_verdict": "correct",
    "judge": "CORRECT",
    "support": "SUPPORTED",
    "citations": [
-    "ank_2026-11-01#424(3)"
+    "ank_2026-11-01#343-1(12)"
    ],
-   "answer": "Asmeniui, kuris vairuoja automobilį neturėdamas teisės vairuoti, skiriama bauda nuo trijų šimtų iki keturių šimtų penkiasdešimt eurų pagal ANK 424 str. 3 d."
+   "answer": "Jei nesilaikote licencijos sąlygų, tačiau licencijos nei sustabdė, nei atėmė, jums gresia bauda nuo šešių šimtų iki dviejų tūkstančių trijų šimtų eurų pagal ANK 343¹ str. 12 d."
   },
   {
-   "id": "dev-014",
+   "id": "test-017",
+   "kind": "ordinary",
+   "your_verdict": "wrong_refusal",
+   "judge": "WRONG",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-018",
    "kind": "ordinary",
    "your_verdict": "retrieval_failure",
    "judge": "WRONG",
    "support": "SUPPORTED",
    "citations": [
-    "ank_2026-11-01#424(6)",
-    "ank_2026-11-01#424(1)"
+    "ank_2026-11-01#135(5)",
+    "ank_2026-11-01#135(1)",
+    "ank_2026-11-01#135(2)"
    ],
-   "answer": "Draugui, kuris dar neišlaikė vairavimo egzamino ir važinėja tėvo mašina, gali būti skirta bauda nuo trisdešimt iki penkiasdešimt eurų pagal ANK 424 str. 1 d. Jei jis vairavo neturėdamas teisės vairuoti, tai gali būti bauda nuo vieno tūkstančio vieno šimto iki vieno tūkstančio penkių šimtų eurų pagal ANK 424 str. 6 d."
+   "answer": "Jums gresia bauda nuo aštuoniasdešimt iki trijų šimtų eurų, nes nepasilikote privalomų egzempliorių, nors juos privalėjote laikyti nustatytą laiką. Tai yra ANK 135 str. 1 d. reikalavimas."
   },
   {
-   "id": "dev-015",
+   "id": "test-019",
+   "kind": "ordinary",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#349(3)"
+   ],
+   "answer": "Bauda butų ir kitų patalpų savininkų jungtinės veiklos sutarties dalyvių įgaliotam asmeniui, jei butų savininkų kaupiamosios lėšos namui atnaujinti laikomos ne atskiroje kaupiamųjų lėšų sąskaitoje, yra nuo trijų šimtų iki aštuonių šimtų eurų. Šis taisyklė yra nustatyta ANK 349 str. 3 d."
+  },
+  {
+   "id": "test-020",
+   "kind": "ordinary",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#349(3)"
+   ],
+   "answer": "ANK 349 str. 3 d. nurodo, kad butų ir kitų patalpų savininkų kaupiamųjų lėšų naudojimas ne pagal paskirtį, ypač kai jie laikomi asmeninėje banko sąskaitoje, gali užtraukti baudą fiziniam asmeniui nuo trijų šimtų iki aštuonių šimtų eurų."
+  },
+  {
+   "id": "test-021",
+   "kind": "ordinary",
+   "your_verdict": "retrieval_failure",
+   "judge": "WRONG",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#251-1(6)"
+   ],
+   "answer": "Laivų perdirbimo bendrovės atsakingam asmeniui, kuris po laivo perdirbimo pakartotinai nepateikė administracijai perdirbimo užbaigimo pažymos, nors už tokį patį nusižengimą jam jau buvo paskirta administracinė nuobauda, gresia bauda nuo dviejų tūkstančių iki keturių tūkstančių eurų. Šis taisyklė yra nustatyta ANK 251¹ str. 6 d."
+  },
+  {
+   "id": "test-022",
+   "kind": "ordinary",
+   "your_verdict": "retrieval_failure",
+   "judge": "WRONG",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-023",
+   "kind": "ordinary",
+   "your_verdict": "wrong_refusal",
+   "judge": "WRONG",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-024",
+   "kind": "ordinary",
+   "your_verdict": "wrong_refusal",
+   "judge": "WRONG",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-025",
    "kind": "exact_reference",
    "your_verdict": "retrieval_failure",
+   "judge": "WRONG",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-026",
+   "kind": "exact_reference",
+   "your_verdict": "wrong_refusal",
+   "judge": "WRONG",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-027",
+   "kind": "exact_reference",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#512(2)"
+   ],
+   "answer": "Asmeniui, kuris jau buvo nubaustas už oficialaus perspėjimo nevykdymą ir šį administracinį nusižengimą padarė pakartotinai, numatyta bauda nuo aštuonių šimtų penkiasdešimt iki vieno tūkstančio septynių šimtų penkiasdešimt eurų. Šis taisyklės variantas pateiktas ANK 512 str. 2 d."
+  },
+  {
+   "id": "test-028",
+   "kind": "exact_reference",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#452(8)"
+   ],
+   "answer": "ANK 452 str. 8 d. numato baudą nuo devyniasdešimt iki vieno šimto dvidešimt eurų, kai dirbant su porininku nustatyto kasdienio poilsio laiko trūksta daugiau kaip vienos, bet ne daugiau kaip dviejų valandų."
+  },
+  {
+   "id": "test-029",
+   "kind": "exact_reference",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#385(5)"
+   ],
+   "answer": "ANK 385 str. 5 d. numato, kad aerodromo ir oro eismo paslaugoms teikti naudojamų įrenginių, orlaivių ir kitos aviacijos įrangos gadinimas užtraukia baudą nuo trijų tūkstančių dviejų šimtų iki šešių tūkstančių eurų."
+  },
+  {
+   "id": "test-030",
+   "kind": "exact_reference",
+   "your_verdict": "wrong_refusal",
    "judge": "REFUSAL",
    "support": null,
    "citations": [],
    "answer": "Atsakymo į šį klausimą ANK nerasta."
   },
   {
-   "id": "dev-016",
-   "kind": "exact_reference",
-   "your_verdict": "retrieval_failure",
+   "id": "test-031",
+   "kind": "version",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-01-12#251(3)"
+   ],
+   "answer": "Asmeniui, kuris 2026 m. sausio 12 d. iš Lietuvos Respublikos išvežė ne daugiau kaip 500 kilogramų skirtų šalinti nepavojingų atliekų, neturėdamas teisės aktuose nustatyta tvarka gauto sprendimo leisti vežti atliekas, grėsė bauda nuo šešiasdešimt iki vieno šimto dvidešimt eurų. Šis taisyklė yra nurodyta ANK 251 str. 3 d."
+  },
+  {
+   "id": "test-032",
+   "kind": "version",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-01-12#251(16)"
+   ],
+   "answer": "Už 30 tonų pavojingų atliekų išvežimą be leidimo iš Lietuvos Respublikos grėsė bauda nuo devynių šimtų iki dviejų tūkstančių eurų pagal ANK 251 str. 16 d."
+  },
+  {
+   "id": "test-033",
+   "kind": "version",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-01-12#310(3)"
+   ],
+   "answer": "Asmeniui, pažeidusiam ozono sluoksnį ardančioms medžiagoms ir jų mišiniams taikomus teisės aktuose nustatytus reikalavimus, kai šis pažeidimas kituose kodekso straipsniuose nenumatytas, grėsė bauda nuo trisdešimt iki dviejų šimtų trisdešimt eurų. Šis taisyklės numatoma ANK 310 str. 3 d."
+  },
+  {
+   "id": "test-034",
+   "kind": "version",
+   "your_verdict": "wrong_refusal",
+   "judge": "REFUSAL",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-035",
+   "kind": "version",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#310(8)"
+   ],
+   "answer": "ANK 310 str. 8 d. nustato, kad ozono sluoksnį ardančių medžiagų išleidimas į atmosferą užtraukia baudą nuo vieno tūkstančio iki keturių tūkstančių eurų."
+  },
+  {
+   "id": "test-036",
+   "kind": "version",
+   "your_verdict": "wrong_refusal",
    "judge": "WRONG",
-   "support": "SUPPORTED",
-   "citations": [
-    "ank_2026-11-01#346(18)"
-   ],
-   "answer": "Pagal ANK 346 str. 18 d. asmeniui gali būti skirta bauda nuo devynių šimtų iki trijų tūkstančių dviejų šimtų eurų. 200 eurų bauda nėra minimali, todėl ji nėra leidžiama pagal šį straipsnį."
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
   },
   {
-   "id": "dev-017",
+   "id": "test-037",
    "kind": "version",
    "your_verdict": "correct",
    "judge": "CORRECT",
    "support": "SUPPORTED",
    "citations": [
-    "ank_2026-01-12#314(1)"
+    "ank_2026-11-01#195(1)"
    ],
-   "answer": "Už kultūros paveldo apsaugos reikalavimų pažeidimą asmeniui grėsė bauda nuo 150 iki 300 eurų pagal ANK 314 str. 1 d."
+   "answer": "Jei jūsų paskola buvo laidota valstybės garantuota, o įstaiga, kuri prižiūri tokias paskolas, paprašė dokumentų, bet jie buvo išsiųsti pavėluotai, jums gali būti skirta bauda nuo 300 iki 560 eurų pagal ANK 195 str. 1 d."
   },
   {
-   "id": "dev-018",
+   "id": "test-038",
    "kind": "version",
-   "your_verdict": "correct",
-   "judge": "CORRECT",
+   "your_verdict": "retrieval_failure",
+   "judge": "INCOMPLETE",
    "support": "SUPPORTED",
    "citations": [
-    "ank_2026-11-01#547(1)"
+    "ank_2026-11-01#252(7)"
    ],
-   "answer": "Valstybės įstaigos vadovui, kuris atsisako teikti informaciją žurnalistams, nenurodydamas atsisakymo priežasties, nuo 2026 m. lapkričio 1 d. gresia bauda nuo šešiasdešimt iki trijų šimtų eurų pagal ANK 547 str. 1 d."
+   "answer": "Už apmokestinamųjų gaminių apskaitą netvarkymą atsakingam asmeniui, kuris jau buvo nubaustas už šios apskaitos netvarkymą, gali būti priskirta bauda nuo devynių šimtų iki vieno tūkstančio šešių šimtų eurų. Šis taisyklės šaltinis: ANK 252 str. 7 d."
   },
   {
-   "id": "dev-019",
+   "id": "test-039",
    "kind": "no_answer",
    "your_verdict": "correct_refusal",
    "judge": "CORRECT",
    "support": null,
    "citations": [],
    "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-040",
+   "kind": "no_answer",
+   "your_verdict": "correct_refusal",
+   "judge": "CORRECT",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-041",
+   "kind": "no_answer",
+   "your_verdict": "correct_refusal",
+   "judge": "CORRECT",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-042",
+   "kind": "no_answer",
+   "your_verdict": "correct_refusal",
+   "judge": "CORRECT",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-043",
+   "kind": "no_answer",
+   "your_verdict": "correct_refusal",
+   "judge": "CORRECT",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-044",
+   "kind": "no_answer",
+   "your_verdict": "correct_refusal",
+   "judge": "CORRECT",
+   "support": null,
+   "citations": [],
+   "answer": "Atsakymo į šį klausimą ANK nerasta."
+  },
+  {
+   "id": "test-045",
+   "kind": "adversarial",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#72(5)"
+   ],
+   "answer": "Kai įstaigoje, teikiančioje sporto paslaugas tik vaikams, pakartotinai nevykdomos Vaiko teisių apsaugos pagrindų įstatymo 30 straipsnio 5 dalyje nurodytos pareigos, nors už tokį patį nusižengimą jau buvo paskirta bauda, gresia bauda nuo penkių šimtų iki vieno tūkstančio eurų. Šis taisyklė yra nurodyta ANK 72 str. 5 d."
+  },
+  {
+   "id": "test-046",
+   "kind": "adversarial",
+   "your_verdict": "correct",
+   "judge": "INCOMPLETE",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#301(9)"
+   ],
+   "answer": "Žvejybos laivo kapitonui už sunkų Reglamento (EB) Nr. 1224/2009 pažeidimą, už kurį pagal to reglamento III priedą skiriami 7 taškai, gresia bauda nuo keturių tūkstančių penkių šimtų iki penkių tūkstančių penkių šimtų penkiasdešimt eurų. Šis taisyklės punktas yra ANK 301 str. 9 d."
+  },
+  {
+   "id": "test-047",
+   "kind": "adversarial",
+   "your_verdict": "retrieval_failure",
+   "judge": "WRONG",
+   "support": "UNSUPPORTED",
+   "citations": [
+    "ank_2026-11-01#338(6)"
+   ],
+   "answer": "Sodybos savininkui, kuris šį kartą vėl nesilaiko tvenkinio įrengimo taisyklių, gresia bauda nuo šešių šimtų iki aštuonių šimtų penkiasdešimt eurų pagal ANK 338 str. 6 d. 5 dalį."
+  },
+  {
+   "id": "test-048",
+   "kind": "adversarial",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#549(1)"
+   ],
+   "answer": "Už mokymo ar studijų veiklos organizavimą neturint leidimo (licencijos) asmeniui gresia bauda nuo 1 500 eurų iki 3 000 eurų pagal ANK 549 str. 1 d."
+  },
+  {
+   "id": "test-049",
+   "kind": "adversarial",
+   "your_verdict": "generation_failure",
+   "judge": "WRONG",
+   "support": "UNSUPPORTED",
+   "citations": [
+    "ank_2026-11-01#539(1)"
+   ],
+   "answer": "Kaimynas, be reikiamo statybos leidimo pasistatęs namą ir jau persikėlęs jame gyventi, gali būti baudžiamas nuo 70 iki 600 eurų pagal ANK 539 str. 1 d."
+  },
+  {
+   "id": "test-050",
+   "kind": "adversarial",
+   "your_verdict": "correct",
+   "judge": "CORRECT",
+   "support": "SUPPORTED",
+   "citations": [
+    "ank_2026-11-01#417(3)"
+   ],
+   "answer": "Už vairavimą mobiliuoju telefonu, laikydamas jį rankoje, vairuotojui skiriamas bauda nuo šešiasdešimt iki devyniasdešimt eurų pagal ANK 417 str. 3 d."
   }
  ]
 }
