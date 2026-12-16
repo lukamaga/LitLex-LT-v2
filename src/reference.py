@@ -4,7 +4,7 @@ import re
 import subprocess
 import time
 
-from evaluate import KEYS, RESULTS, frac, load_questions, table, write
+from evaluate import KEYS, METHODS, RESULTS, check_ready, frac, load_questions, table, write
 from ltnum import stated
 
 BASE_MODEL = "llama3-8b-base"
@@ -123,6 +123,7 @@ def run_llama(split, adapter):
     else:
         model = BASE_MODEL
         system = "base"
+    check_ready(split, f"reference_{split}_{system}")
     rows = []
     try:
         for q in questions_for(split):
@@ -162,6 +163,7 @@ def run_llama(split, adapter):
 def run_closed(split):
     from answer import LLM_MODEL, chat, unload
 
+    check_ready(split, f"reference_{split}_closed")
     rows = []
     try:
         for q in questions_for(split):
@@ -198,15 +200,23 @@ def load(name):
     return rows
 
 
-def report(split):
+def report(split, method="dense"):
     qs = {}
     for q in questions_for(split):
         qs[q["id"]] = q
 
-    runs = {}
+    systems = []
+    missing = []
     for s in SYSTEMS:
+        if s == "rag" or (RESULTS / f"reference_{split}_{s}.jsonl").exists():
+            systems.append(s)
+        else:
+            missing.append(s)
+
+    runs = {}
+    for s in systems:
         if s == "rag":
-            file_name = f"answers_{split}"
+            file_name = f"answers_{split}_{method}"
         else:
             file_name = f"reference_{split}_{s}"
         kept = {}
@@ -236,7 +246,7 @@ def report(split):
         answers[s] = texts
 
     scores = {}
-    for s in SYSTEMS:
+    for s in systems:
         system_scores = {}
         for i in qs:
             system_scores[i] = judge(qs[i], answers[s][i])
@@ -249,7 +259,7 @@ def report(split):
         "base": "Llama 3 8B, no retrieval",
         "v1": "LitLex v1, no retrieval",
         "closed": "qwen3:8b, no retrieval",
-        "rag": "qwen3:8b with bge-m3 retrieval",
+        "rag": f"qwen3:8b with {method} retrieval",
     }
 
     intro = "Every answer is scored from its text in the same way: "
@@ -257,6 +267,11 @@ def report(split):
     intro += "on an unanswerable question, correct means the answer says it was not found and "
     intro += "gives no ANK part and no amount."
     lines = [f"# Closed-book references on {split} ({len(qs)} questions, the injected ones left out)", "", intro, ""]
+    if missing:
+        names = []
+        for s in missing:
+            names.append(title[s])
+        lines += ["Not run on this split: " + ", ".join(names) + ".", ""]
 
     metrics = [
         ("correct on answerable questions", answerable, "correct"),
@@ -269,7 +284,7 @@ def report(split):
     body = []
     for label, ids, key in metrics:
         row = [label]
-        for s in SYSTEMS:
+        for s in systems:
             count = 0
             for i in ids:
                 if scores[s][i][key]:
@@ -278,16 +293,20 @@ def report(split):
         body.append(row)
 
     header = ["metric"]
-    for s in SYSTEMS:
+    for s in systems:
         header.append(title[s])
     lines.append(table(header, body))
 
     pairs_intro = "The first two change one thing: the adapter, then the retrieval. "
     pairs_intro += "The last one changes the model, the training "
     pairs_intro += "and the retrieval at once, so it is a reference, not a controlled comparison."
-    lines += ["", "## Paired comparisons (exact McNemar test, all questions)", "", pairs_intro, ""]
+    lines += ["", "## Paired comparisons (exact McNemar test, all questions)", ""]
+    if not missing:
+        lines += [pairs_intro, ""]
     pairs = []
     for a, b in (("v1", "base"), ("rag", "closed"), ("rag", "v1")):
+        if a not in systems or b not in systems:
+            continue
         only_a = 0
         only_b = 0
         for i in qs:
@@ -312,7 +331,7 @@ def report(split):
         else:
             fine_text = ""
         row = [i, q["type"], gold_text, fine_text]
-        for s in SYSTEMS:
+        for s in systems:
             text = " ".join(answers[s][i].split())
             text = text.replace("|", "/")[:220]
             if scores[s][i]["correct"]:
@@ -323,19 +342,22 @@ def report(split):
         rows.append(row)
 
     header = ["id", "type", "gold", "fine"]
-    for s in SYSTEMS:
+    for s in systems:
         header.append(title[s])
     lines.append(table(header, rows))
 
     out = []
     for i in qs:
         item = {"id": i, "question": qs[i]["question"]}
-        for s in SYSTEMS:
+        for s in systems:
             entry = {"answer": answers[s][i]}
             entry.update(scores[s][i])
             item[s] = entry
         out.append(item)
-    write(f"reference_{split}", out, "\n".join(lines))
+    name = f"reference_{split}"
+    if method != "dense":
+        name = f"reference_{split}_{method}"
+    write(name, out, "\n".join(lines))
 
 
 def main():
@@ -343,13 +365,15 @@ def main():
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("command", choices=["base", "v1", "closed", "report"])
     parser.add_argument("--split", default="dev", choices=["dev", "test"])
+    parser.add_argument("--method", default="dense", choices=METHODS,
+                        help="report only: the retrieval method of the RAG answers that are compared")
     args = parser.parse_args()
     if args.command in ("base", "v1"):
         run_llama(args.split, adapter=args.command == "v1")
     elif args.command == "closed":
         run_closed(args.split)
     else:
-        report(args.split)
+        report(args.split, args.method)
 
 
 if __name__ == "__main__":
