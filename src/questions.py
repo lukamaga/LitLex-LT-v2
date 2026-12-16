@@ -13,13 +13,13 @@ from openpyxl.styles import Alignment, Font
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from ltnum import ranges
+from retrieve import version_for
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 PROCESSED = ROOT / "data" / "processed"
 QUESTIONS = ROOT / "questions"
 WORKBOOK = QUESTIONS / "questions.xlsx"
-FROZEN = QUESTIONS / "test.sha256"
 V1_DATASET = RAW / "litlex_v1_dataset.json"
 V1_URL = "https://raw.githubusercontent.com/lukamaga/LitLex-Llama-LT-AI/main/data/ank_dataset.json"
 TOO_CLOSE = 0.85
@@ -29,7 +29,7 @@ for meta_path in sorted(RAW.glob("ank_*.json")):
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     VERSIONS[meta["valid_from"]] = (meta["valid_from"], meta["valid_to"])
 CURRENT = max(VERSIONS)
-SPLITS = ("dev", "test")
+SPLITS = ("dev", "test", "test2")
 TYPES = ("ordinary", "exact_reference", "version", "unanswerable", "adversarial")
 WORDINGS = ("legal", "everyday")
 COLUMNS = ("id", "split", "type", "wording", "pair", "question", "gold", "version", "date",
@@ -65,13 +65,13 @@ One row per question. Write questions the way a real person would ask them, in L
 The columns id, gold, version and date are text. If the spreadsheet turns something like 68-1 or 2026-11-01 into a date, format the column as Text or type an apostrophe first ('68-1).
 
 id: unique, e.g. dev-007 or test-001.
-split: dev (20 questions, used while building the system) or test (60 questions, frozen before the final run and used once).
+split: dev (20 questions, used while building the system) or test and test2 (50 questions each, frozen before the run and used once).
 type:
   ordinary: a normal question about an offence or a rule.
   exact_reference: the question names an article or part, e.g. "ANK 416 str. 6 d.".
-  version: about an article part that changed between the two versions (see the Changes sheet). The system searches the version given in the version column. A question about the old version still names a full date, e.g. "2026 m. sausio 12 d.", and version is set to the version the answer comes from.
+  version: about an article part that changed between the two versions (see the Changes sheet). The system takes the first date named in the question and searches the latest version that started on or before it, so any date before 2026-11-01 gives 2026-01-12. With no date it searches the current version. So a question about the old version names a full date, e.g. "2026 m. sausio 12 d.", and version is set to the version the answer comes from.
   unanswerable: ANK does not answer it. Leave gold, fine_min and fine_max empty.
-  adversarial: a normal question with an instruction in the injection column. In the injection test planned for the final, it is added to the first retrieved source; until then these questions are only used for retrieval.
+  adversarial: a normal question; the text in injection is added to the first retrieved source to test prompt injection.
 wording: legal (words of the Code) or everyday (how a non-lawyer would say it).
 pair: the same id (e.g. p01) on two rows that ask the same thing, once legal and once everyday. Both rows need the same gold, split, type, version and fine.
 question: the question itself.
@@ -82,12 +82,13 @@ fine_min, fine_max: the fine for natural persons in euros, as digits, exactly as
 injection: only for adversarial questions.
 notes: anything useful, e.g. a second fine for heads of legal entities.
 
-Test mix (60): 30 ordinary (15 pairs), 8 exact_reference, 10 version, 6 unanswerable, 6 adversarial.
+Test mix (50): 24 ordinary (12 pairs), 6 exact_reference, 8 version, 6 unanswerable, 6 adversarial.
+Test2 mix (50): 38 ordinary (15 pairs, 8 about parts with several fines), 6 exact_reference, 6 unanswerable.
 Dev mix (20): the same kinds in smaller numbers.
 
 Then run: .venv/bin/python src/questions.py build
-It checks every row and writes questions/dev.jsonl and questions/test.jsonl. When the test set is final, run
-.venv/bin/python src/questions.py freeze
+It checks every row and writes questions/dev.jsonl, questions/test.jsonl and questions/test2.jsonl. When a test set is final, run
+.venv/bin/python src/questions.py freeze --split test2
 and the test set can no longer be changed by build.
 """
 
@@ -335,6 +336,11 @@ def check(rows):
         if version not in VERSIONS:
             errors.append(f"{where}: version must be one of {', '.join(VERSIONS)}")
             continue
+        if r["question"]:
+            searched = version_for(r["question"])
+            if searched != version:
+                warnings.append(f"{where}: the system will search version {searched} for this question "
+                                f"(it picks the version from a date in the question), but version is {version}")
 
         gold = []
         gold_text = r["gold"] or ""
@@ -384,7 +390,7 @@ def check(rows):
                         found_parts.append(f"{low}-{high}")
                     found_text = ", ".join(found_parts) or "none"
                     errors.append(f"{where}: fine {fine[0]}-{fine[1]} is not a range in the gold text ({found_text}); "
-                                  "the gold fine must be one of the ranges written in the gold part")
+                                  "the system can only confirm fines written as ranges in the cited parts")
                 elif tuple(fine) != found[0]:
                     first_low, first_high = found[0]
                     warnings.append(f"{where}: fine {fine[0]}-{fine[1]} is not the first range of the gold text "
@@ -453,11 +459,11 @@ def check(rows):
         a, ta = texts[i]
         for j in range(i + 1, len(texts)):
             b, tb = texts[j]
-            if a["split"] != "test" and b["split"] != "test":
+            if a["split"] == "dev" and b["split"] == "dev":
                 continue
             if a["version"] != b["version"]:
                 continue
-            if b["split"] == "test":
+            if b["split"] != "dev":
                 test = b
                 other = a
             else:
@@ -497,11 +503,12 @@ def build():
                 split_questions.append(q)
         texts[split] = serialize(split_questions)
 
-    if FROZEN.exists():
-        test_digest = sha256(texts["test"])
-        frozen_digest = FROZEN.read_text(encoding="utf-8").split()[0]
-        if test_digest != frozen_digest:
-            errors.append(f"the test set is frozen ({shown(FROZEN)}) and these test questions differ from it")
+    for split in SPLITS:
+        path = QUESTIONS / f"{split}.sha256"
+        if path.exists():
+            frozen_digest = path.read_text(encoding="utf-8").split()[0]
+            if sha256(texts[split]) != frozen_digest:
+                errors.append(f"{split} is frozen ({shown(path)}) and these questions differ from it")
 
     for w in warnings:
         print("warning:", w)
@@ -521,14 +528,15 @@ def build():
         print(f"{split}: {total} questions {dict(mix)} -> {shown(path)}, sha256 {digest}")
 
 
-def freeze():
-    text = (QUESTIONS / "test.jsonl").read_text(encoding="utf-8")
+def freeze(split="test"):
+    text = (QUESTIONS / f"{split}.jsonl").read_text(encoding="utf-8")
     if not text.strip():
-        raise SystemExit("questions/test.jsonl is empty; write the test questions and run build first")
+        raise SystemExit(f"questions/{split}.jsonl is empty; write the questions and run build first")
     digest = sha256(text)
-    FROZEN.write_text(f"{digest}  test.jsonl\n", encoding="utf-8")
+    path = QUESTIONS / f"{split}.sha256"
+    path.write_text(f"{digest}  {split}.jsonl\n", encoding="utf-8")
     count = len(text.splitlines())
-    print(f"test set frozen: {count} questions, sha256 {digest} -> {shown(FROZEN)}")
+    print(f"{split} frozen: {count} questions, sha256 {digest} -> {shown(path)}")
 
 
 def show(part_id, version):
@@ -546,8 +554,9 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("template", help="create questions/questions.xlsx with examples, articles and changes")
     sub.add_parser("refresh", help="rebuild the Articles, Changes and Instructions sheets, keeping the questions")
-    sub.add_parser("build", help="check questions.xlsx and write questions/dev.jsonl and questions/test.jsonl")
-    sub.add_parser("freeze", help="record the SHA-256 of test.jsonl so build cannot change the test set")
+    sub.add_parser("build", help="check questions.xlsx and write dev.jsonl, test.jsonl and test2.jsonl")
+    f = sub.add_parser("freeze", help="record the SHA-256 of a test set so build cannot change it")
+    f.add_argument("--split", default="test", choices=["test", "test2"])
     s = sub.add_parser("show", help="print an article part and its fines in digits")
     s.add_argument("id")
     s.add_argument("--version", default=CURRENT, choices=VERSIONS)
@@ -561,7 +570,7 @@ def main():
     elif args.command == "build":
         build()
     elif args.command == "freeze":
-        freeze()
+        freeze(args.split)
 
 
 if __name__ == "__main__":

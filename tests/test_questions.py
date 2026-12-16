@@ -55,6 +55,10 @@ def test_warnings():
     _, errors, warnings = check(rows((2, {"fine_min": "450", "fine_max": "700"})))
     assert errors == []
     assert any("not the first range" in w for w in warnings)
+    new_question = "Kokia bauda darbdaviui už darbo užmokesčio mokėjimo tvarkos pažeidimą?"
+    _, errors, warnings = check(rows((3, {"question": new_question})))
+    assert errors == []
+    assert any("will search version 2026-11-01" in w for w in warnings)
 
 
 def test_pairs_compare_parsed_fields():
@@ -81,7 +85,6 @@ def test_excel_dates_are_read_as_text():
 def test_template_build_and_freeze(tmp_path, monkeypatch):
     monkeypatch.setattr(questions, "QUESTIONS", tmp_path)
     monkeypatch.setattr(questions, "WORKBOOK", tmp_path / "questions.xlsx")
-    monkeypatch.setattr(questions, "FROZEN", tmp_path / "test.sha256")
     questions.template()
     wb = load_workbook(tmp_path / "questions.xlsx")
     assert wb.sheetnames == ["Questions", "Articles", "Changes", "Instructions"]
