@@ -1,11 +1,16 @@
 import argparse
 import hashlib
 import json
+import math
 import re
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
 import requests
+import snowballstemmer
+
+from parse_ank import MONTHS
 
 ROOT = Path(__file__).resolve().parent.parent
 PROCESSED = ROOT / "data" / "processed"
@@ -19,7 +24,47 @@ for processed_file in PROCESSED.glob("ank_*.jsonl"):
     VERSIONS.append(processed_file.stem.removeprefix("ank_"))
 VERSIONS.sort()
 MAX_CHARS = 1500
+RRF_K = 60
 CANDIDATES = 100
+
+SUPERSCRIPT = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
+STOP = {
+    "kas", "ką", "ko", "kam", "kuo", "koks", "kokia", "kokie", "kokios", "kokį", "kokią", "kokius", "kokias",
+    "kokio", "kokiam", "kokiai", "kokiu", "kokių", "kokiais", "kokiems", "kokiame", "kokioje", "kokiomis", "kokiose",
+    "kokiuose", "kodėl", "kada", "kiek", "ar", "yra", "už", "ir", "arba", "kai", "jei", "jeigu", "kaip", "per", "ank",
+}
+
+NUM = r"\d+(?:\s*(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+|-\s*\d+))?"
+SEP = r"\s*(?:,|\bir\b|\bbei\b|\barba\b)\s*"
+PART_WORD = r"(?:d\b\.?|dal\w*)"
+ARTICLE_WORD = r"(?:str\b\.?|straipsn\w*)"
+ARTICLE_NUMBERS = rf"((?:{NUM}{SEP})*{NUM})"
+PART_NUMBERS = rf"((?:{NUM}(?:\s*{PART_WORD})?{SEP})*{NUM})"
+REFERENCE = re.compile(
+    rf"(?:\bANK\s+)?\b{ARTICLE_NUMBERS}\s*{ARTICLE_WORD}"
+    rf"(?:\s*,?\s*{PART_NUMBERS}\s*{PART_WORD})?",
+    re.I,
+)
+ONE_NUMBER = re.compile(r"(\d+)\s*(?:([⁰¹²³⁴⁵⁶⁷⁸⁹]+)|-\s*(\d+))?")
+BARE_ANK = re.compile(
+    r"\bANK\s+(\d+)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\b"
+    r"(?!\s*(?:[-,]|str\b|straipsn|m\b|met\w*|\d))",
+    re.I,
+)
+OTHER_ACT = re.compile(
+    r"(?:įstatym\w*|\b(?:BK|CK|DK|BPK|CPK|ATPK)|taisykl\w*|reglament\w*|direktyv\w*|nutarim\w*|konvencij\w*"
+    r"|(?<!nusižengimų\s)(?<!šio\s)kodeks\w*)\s*$",
+    re.I,
+)
+REFS = re.compile(r"((?:\d+\s*,\s*)*\d+(?:\s+ir\s+\d+)?)(?=\s+straipsn)")
+
+ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+DOT_DATE = re.compile(r"\b(\d{4})\.(\d{2})\.(\d{2})\b")
+YEAR_AND_MONTH = r"(\d{4})\s*(?:m\.|metų)?\s*([a-ząčęėįšųūž]+)\s+"
+LT_DAY = re.compile(YEAR_AND_MONTH + r"(\d{1,2})\s*(?:d\.?|dien\w*)")
+LT_MONTH = re.compile(YEAR_AND_MONTH + r"mėn\w*\.?")
+
+stemmer = snowballstemmer.stemmer("lithuanian")
 
 
 def split_long(text):
@@ -62,6 +107,162 @@ def load_units(version):
     return units
 
 
+def tag(article, part=None):
+    article = article.replace("-", "_")
+    if part:
+        part = part.replace("-", "_")
+        return f"part_{article}_{part}"
+    return f"art_{article}"
+
+
+def number(base, sup, dashed):
+    if sup:
+        return f"{base}-{sup.translate(SUPERSCRIPT)}"
+    if dashed:
+        return f"{base}-{dashed}"
+    return base
+
+
+def resolve(article, known):
+    if article in known or "-" in article:
+        return article
+    for i in range(len(article) - 1, 0, -1):
+        candidate = f"{article[:i]}-{article[i:]}"
+        if article[i] != "0" and candidate in known:
+            return candidate
+    return article
+
+
+def references(text, known):
+    found = []
+
+    def take(m):
+        before = text[max(0, m.start() - 60):m.start()]
+        if OTHER_ACT.search(before):
+            return m.group(0)
+
+        parts = []
+        part_text = m.group(2) or ""
+        for n in ONE_NUMBER.finditer(part_text):
+            parts.append(number(n.group(1), n.group(2), n.group(3)))
+
+        for n in ONE_NUMBER.finditer(m.group(1)):
+            article = number(n.group(1), n.group(2), n.group(3))
+            article = resolve(article, known)
+            if parts:
+                for p in parts:
+                    found.append((article, p))
+            else:
+                found.append((article, None))
+        return " "
+
+    rest = REFERENCE.sub(take, text)
+    for m in BARE_ANK.finditer(rest):
+        article = number(m.group(1), m.group(2), None)
+        article = resolve(article, known)
+        found.append((article, None))
+    rest = BARE_ANK.sub(" ", rest)
+    return found, rest
+
+
+def dates_in(text):
+    found = []
+    for pattern in (ISO_DATE, DOT_DATE):
+        for m in pattern.finditer(text):
+            day = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+            found.append((m.start(), day))
+
+    low = text.lower()
+    for m in LT_DAY.finditer(low):
+        month_name = m.group(2)
+        if month_name in MONTHS:
+            month = MONTHS[month_name]
+            day_number = int(m.group(3))
+            day = f"{m.group(1)}-{month:02d}-{day_number:02d}"
+            found.append((m.start(), day))
+    for m in LT_MONTH.finditer(low):
+        month_name = m.group(2)
+        if month_name in MONTHS:
+            month = MONTHS[month_name]
+            day = f"{m.group(1)}-{month:02d}-01"
+            found.append((m.start(), day))
+
+    found.sort()
+    days = []
+    for position, day in found:
+        days.append(day)
+    return days
+
+
+def version_for(question):
+    days = dates_in(question)
+    if not days:
+        return DEFAULT_VERSION
+    earlier = []
+    for v in VERSIONS:
+        if v <= days[0]:
+            earlier.append(v)
+    if earlier:
+        return earlier[-1]
+    return VERSIONS[0]
+
+
+def words(text):
+    def plain_number(m):
+        sup = m.group(2).translate(SUPERSCRIPT)
+        return f"{m.group(1)}_{sup}"
+
+    text = re.sub(r"(\d+)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)", plain_number, text)
+    kept = []
+    for w in re.findall(r"\w+", text.lower()):
+        if w not in STOP:
+            kept.append(w)
+    return stemmer.stemWords(kept)
+
+
+class BM25:
+    def __init__(self, docs, k1=1.2, b=0.75):
+        self.k1 = k1
+        self.b = b
+        self.tf = []
+        for d in docs:
+            self.tf.append(Counter(d))
+        lengths = [len(d) for d in docs]
+        self.len = np.array(lengths, dtype=np.float32)
+        self.avg = float(self.len.mean())
+
+        df = Counter()
+        for counts in self.tf:
+            for term in counts:
+                df[term] += 1
+        n = len(docs)
+        self.idf = {}
+        self.common = set()
+        for t, f in df.items():
+            self.idf[t] = math.log(1 + (n - f + 0.5) / (f + 0.5))
+            if f > n / 2:
+                self.common.add(t)
+
+    def scores(self, query):
+        out = np.zeros(len(self.tf), dtype=np.float32)
+        informative = np.zeros(len(self.tf), dtype=bool)
+        norm = self.k1 * (1 - self.b + self.b * self.len / self.avg)
+        for term in set(query):
+            idf = self.idf.get(term)
+            if idf is None:
+                continue
+            counts = []
+            for d in self.tf:
+                counts.append(d.get(term, 0))
+            tf = np.array(counts, dtype=np.float32)
+            numerator = idf * tf * (self.k1 + 1)
+            denominator = tf + norm
+            out += numerator / denominator
+            if term not in self.common:
+                informative |= tf > 0
+        return out, informative
+
+
 def embed(texts, batch=32):
     vectors = []
     for start in range(0, len(texts), batch):
@@ -83,14 +284,52 @@ def model_digest():
     return None
 
 
+def restore_refs(text, known):
+    def fix_number(n):
+        article = resolve(n.group(0), known)
+        return article.replace("-", "_")
+
+    def fix(m):
+        return re.sub(r"\d+", fix_number, m.group(1))
+
+    return REFS.sub(fix, text)
+
+
 class Retriever:
     def __init__(self, version=DEFAULT_VERSION, dense=True):
         self.version = version
         self.units = load_units(version)
+        self.known = set()
+        for u in self.units:
+            self.known.add(u["article"])
+        docs = []
+        for u in self.units:
+            docs.append(self.bm25_tokens(u))
+        self._bm25 = BM25(docs)
         if dense:
             self.vectors = self._dense_index()
         else:
             self.vectors = None
+
+    def bm25_tokens(self, unit):
+        own = [tag(unit["article"])]
+        if unit["part"]:
+            own.append(tag(unit["article"], unit["part"]))
+        text = f"{unit['title']}\n{unit['text']}"
+        text = restore_refs(text, self.known)
+        return own + words(text)
+
+    def query_tokens(self, text):
+        refs, rest = references(text, self.known)
+        tags = []
+        for article, part in refs:
+            article_tag = tag(article)
+            if article_tag not in tags:
+                tags.append(article_tag)
+            if part:
+                tags.append(tag(article, part))
+        rest = restore_refs(rest, self.known)
+        return tags + words(rest)
 
     @staticmethod
     def dense_text(unit):
@@ -119,12 +358,12 @@ class Retriever:
         meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
         return vectors
 
-    def dense(self, query, n=CANDIDATES):
-        query_vector = embed([query])[0]
-        scores = self.vectors @ query_vector
-        order = np.argsort(-scores, kind="stable")
+    def _parts(self, scores, n, allowed=None):
         best = {}
+        order = np.argsort(-scores, kind="stable")
         for i in order:
+            if allowed is not None and not allowed[i]:
+                continue
             part = self.units[i]["id"]
             if part not in best:
                 best[part] = (int(i), float(scores[i]))
@@ -132,8 +371,61 @@ class Retriever:
                     break
         return list(best.items())
 
-    def search(self, query, k=5):
-        ranking = self.dense(query)
+    def bm25(self, query, n=CANDIDATES):
+        tokens = self.query_tokens(query)
+        scores, informative = self._bm25.scores(tokens)
+        allowed = informative & (scores > 0)
+        return self._parts(scores, n, allowed=allowed)
+
+    def dense(self, query, n=CANDIDATES):
+        query_vector = embed([query])[0]
+        scores = self.vectors @ query_vector
+        return self._parts(scores, n)
+
+    def hybrid(self, query, n=CANDIDATES):
+        bm25 = self.bm25(query)
+        dense = self.dense(query)
+
+        bm25_ranks = {}
+        for rank, hit in enumerate(bm25, 1):
+            part = hit[0]
+            bm25_ranks[part] = rank
+        dense_ranks = {}
+        for rank, hit in enumerate(dense, 1):
+            part = hit[0]
+            dense_ranks[part] = rank
+
+        unit = {}
+        for part, position in bm25 + dense:
+            if part not in unit:
+                unit[part] = position[0]
+
+        fused = {}
+        for part in unit:
+            shares = []
+            if part in bm25_ranks:
+                shares.append(1.0 / (RRF_K + bm25_ranks[part]))
+            if part in dense_ranks:
+                shares.append(1.0 / (RRF_K + dense_ranks[part]))
+            fused[part] = sum(shares)
+
+        missing = CANDIDATES + 1
+
+        def order(part):
+            bm25_rank = bm25_ranks.get(part, missing)
+            dense_rank = dense_ranks.get(part, missing)
+            best = min(bm25_rank, dense_rank)
+            return -fused[part], best, dense_rank, bm25_rank
+
+        ranked = sorted(unit, key=order)
+        result = []
+        for part in ranked[:n]:
+            result.append((part, (unit[part], fused[part])))
+        return result
+
+    def search(self, query, method="dense", k=5):
+        rank_parts = getattr(self, method)
+        ranking = rank_parts(query)
         hits = []
         for part, position in ranking[:k]:
             index, score = position
@@ -144,17 +436,29 @@ class Retriever:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Search ANK article parts with bge-m3")
+    parser = argparse.ArgumentParser(description="Search ANK article parts")
     parser.add_argument("query")
+    parser.add_argument("--method", choices=["bm25", "dense", "hybrid", "all"], default="all")
     parser.add_argument("--k", type=int, default=5)
-    parser.add_argument("--version", choices=VERSIONS, default=DEFAULT_VERSION)
+    version_help = "default: chosen from a date in the query, else the current version"
+    parser.add_argument("--version", choices=VERSIONS, help=version_help)
     args = parser.parse_args()
 
-    retriever = Retriever(args.version)
-    hits = retriever.search(args.query, args.k)
-    for rank, hit in enumerate(hits, 1):
-        title = hit["title"][:80]
-        print(f"  {rank}. {hit['label']:<10} {hit['score']:.4f}  {title}")
+    version = args.version
+    if not version:
+        version = version_for(args.query)
+    retriever = Retriever(version)
+
+    if args.method == "all":
+        methods = ["bm25", "dense", "hybrid"]
+    else:
+        methods = [args.method]
+    for method in methods:
+        print(f"\n{method}:")
+        hits = retriever.search(args.query, method, args.k)
+        for rank, hit in enumerate(hits, 1):
+            title = hit["title"][:80]
+            print(f"  {rank}. {hit['label']:<10} {hit['score']:.4f}  {title}")
 
 
 if __name__ == "__main__":
